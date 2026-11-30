@@ -15,7 +15,7 @@
         <div class="empty-state">
             <h2>Корзина пока пуста</h2>
             <p>Самое время выбрать инструмент мечты.</p>
-            <a class="btn btn-cream" href="/catalog">Перейти в каталог <svg class="arrow-ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+            <a class="btn btn-cream" href="/catalog">Перейти в каталог</a>
         </div>
     }
     else
@@ -27,7 +27,7 @@
                     <div class="CartStore-row" @key="item.Product.Id">
                         <div class="CartStore-thumb"><img src="@Api.ProductImageUrl(item.Product.ImageUrl)" alt="@item.Product.Name" /></div>
                         <div class="CartStore-desc">
-                            <b>@item.Product.Name</b>
+                            <b><a href="/product/@item.Product.Id">@item.Product.Name</a></b>
                             <small>Артикул @item.Product.Article</small>
                             <div class="qty">
                                 <button @onclick="() => CartStore.SetQuantity(item.Product.Id, item.Quantity - 1)" aria-label="Меньше">−</button>
@@ -46,41 +46,51 @@
                 <div class="summary-line"><span>Товары (@CartStore.Count)</span><b>@CartStore.Total.ToString("N0") ₽</b></div>
                 <div class="summary-line total"><span>Итого</span><b>@CartStore.Total.ToString("N0") ₽</b></div>
                 <label>Способ получения</label>
-                <select @bind="method">
-                    <option>Самовывоз</option>
-                    <option>Доставка</option>
-                </select>
-
+                <select @bind="method"><option>Самовывоз</option><option>Доставка</option></select>
                 @if (method == "Доставка")
                 {
-                <label>Улица</label>
-                <input type="text"
-                       @bind="street"
-                       placeholder="Например, Ленина"
-                       maxlength="150" />
-
-                <label>Дом</label>
-                <input type="text"
-                       @bind="house"
-                       placeholder="Например, 15"
-                       maxlength="30" />
-
-                <label>Квартира</label>
-                <input type="text"
-                       @bind="apartment"
-                       placeholder="Например, 24"
-                       maxlength="30" />
+                    <label>Улица</label><input @bind="street" placeholder="Например, Ленина" maxlength="150" />
+                    <label>Дом</label><input @bind="house" placeholder="Например, 15" maxlength="30" />
+                    <label>Квартира</label><input @bind="apartment" placeholder="Например, 24" maxlength="30" />
                 }
                 <button class="btn btn-cream btn-block" @onclick="Checkout" disabled="@busy">Оформить заказ</button>
-                @if (!string.IsNullOrEmpty(error))
-                {
-                    <p class="error">@error</p>
-                }
-                <small class="muted">Оформляя заказ, вы подтверждаете выбранный способ получения.</small>
+                @if (!string.IsNullOrEmpty(error)) { <p class="error">@error</p> }
+                @if (!string.IsNullOrEmpty(success)) { <p class="success">@success</p> }
+                <small class="muted">Оформление заказа доступно после входа в аккаунт покупателя.</small>
             </aside>
         </div>
     }
 </div>
+
+@if (showAuth)
+{
+    <div class="auth-modal-backdrop" @onclick="CloseAuth">
+        <section class="auth-modal-shell" role="dialog" aria-modal="true" aria-labelledby="cart-auth-title" @onclick:stopPropagation="true">
+            <button class="auth-modal-close" @onclick="CloseAuth" aria-label="Закрыть">×</button>
+            <div class="auth-card auth-card-modal">
+                <div class="auth-art">
+                    <p>Снова рады вас видеть</p>
+                    <img src="images/placeholder.png" alt="Электрогитара" />
+                </div>
+                <div class="auth-form">
+                    <h1 id="cart-auth-title">Вход в аккаунт</h1>
+                    <p class="muted">Войдите, чтобы завершить оформление заказа. Товары останутся в корзине.</p>
+                    <EditForm Model="loginModel" OnValidSubmit="SignIn">
+                        <DataAnnotationsValidator />
+                        <label>Логин</label>
+                        <InputText @bind-Value="loginModel.Login" placeholder="Ваш логин" />
+                        <label>Пароль</label>
+                        <InputText @bind-Value="loginModel.Password" type="password" placeholder="Пароль" />
+                        <ValidationSummary />
+                        <button class="btn btn-cream btn-block" type="submit" disabled="@busy">Войти и продолжить <svg class="arrow-ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+                    </EditForm>
+                    @if (!string.IsNullOrEmpty(error)) { <p class="error">@error</p> }
+                    <p class="auth-bottom">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+                </div>
+            </div>
+        </section>
+    </div>
+}
 
 @code {
     string method = "Самовывоз";
@@ -88,41 +98,74 @@
     string house = "";
     string apartment = "";
     bool busy;
+    bool showAuth;
     string? error;
+    string? success;
+    LoginModel loginModel = new();
 
     protected override void OnInitialized() => CartStore.Changed += Refresh;
-
     void Refresh() => InvokeAsync(StateHasChanged);
+    void CloseAuth() { if (!busy) showAuth = false; }
 
     async Task Checkout()
     {
         error = null;
-
-        if (method == "Доставка")
+        success = null;
+        if (!Auth.IsLoggedIn)
         {
-            if (string.IsNullOrWhiteSpace(street) ||
-                string.IsNullOrWhiteSpace(house) ||
-                string.IsNullOrWhiteSpace(apartment))
-            {
-                error = "Заполните улицу, дом и квартиру";
-                return;
-            }
+            showAuth = true;
+            return;
         }
+        await CreateOrder();
+    }
 
-        busy = true;
-
+    async Task SignIn()
+    {
         busy = true;
         error = null;
+        try
+        {
+            var result = await Api.Login(loginModel.Login, loginModel.Password);
+            if (result.Role != "Покупатель")
+            {
+                error = "Оформлять покупки может только аккаунт покупателя.";
+                return;
+            }
+            await Auth.SetAsync(result);
+            showAuth = false;
+            await CreateOrder();
+        }
+        catch (Exception e) { error = e.Message; }
+        finally { busy = false; }
+    }
 
-        string? address = method == "Доставка" ? $"ул. {street.Trim()}, д. {house.Trim()}, кв. {apartment.Trim()}" : null;
-
-        await Api.CreateOrder(new(
-            method,
-            address,
-            CartStore.Items.Values.Select(x =>
-                new OrderItemIn(x.Product.Id, x.Quantity)).ToList()
-        ));
+    async Task CreateOrder()
+    {
+        if (method == "Доставка" && (string.IsNullOrWhiteSpace(street) || string.IsNullOrWhiteSpace(house) || string.IsNullOrWhiteSpace(apartment)))
+        {
+            error = "Заполните улицу, дом и квартиру.";
+            return;
+        }
+        busy = true;
+        error = null;
+        try
+        {
+            string? address = method == "Доставка" ? $"ул. {street.Trim()}, д. {house.Trim()}, кв. {apartment.Trim()}" : null;
+            await Api.CreateOrder(new(method, address, CartStore.Items.Values.Select(x => new OrderItemIn(x.Product.Id, x.Quantity)).ToList()));
+            CartStore.Clear();
+            success = "Заказ успешно оформлен! Его статус можно посмотреть в разделе «Мои заказы».";
+        }
+        catch (Exception e) { error = e.Message; }
+        finally { busy = false; }
     }
 
     public void Dispose() => CartStore.Changed -= Refresh;
+
+    class LoginModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Введите логин")]
+        public string Login { get; set; } = "";
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Введите пароль")]
+        public string Password { get; set; } = "";
+    }
 }

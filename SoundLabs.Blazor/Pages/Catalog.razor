@@ -56,8 +56,10 @@
                     </div>
                     <div class="product-info">
                         <small>Артикул @p.Article</small>
-                        <h3>@p.Name</h3>
-                        <p class="description">@p.Description</p>
+                        <a class="product-details-link" href="/product/@p.Id">
+                            Подробнее о товаре →
+                        </a
+                        
                         <div class="stock @(p.Available > 0 ? "" : "out")">@(p.Available > 0 ? $"В наличии: {p.Available}" : "Нет в наличии")</div>
                         <div class="product-bottom">
                             <b>@p.Price.ToString("N0") ₽</b>
@@ -68,6 +70,7 @@
             }
         </div>
     }
+   
 </div>
 
 @code {
@@ -84,6 +87,7 @@
     bool firstLoad = true;
     string? lastSearch;
     int? lastCategory;
+
 
     protected override async Task OnParametersSetAsync()
     {

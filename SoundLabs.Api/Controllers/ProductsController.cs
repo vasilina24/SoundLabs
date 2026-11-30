@@ -9,7 +9,6 @@ namespace SoundLabs.Controllers;
 [ApiController]
 public class ProductsController(SoundLabsContext db, IWebHostEnvironment environment) : ControllerBase
 {
-    // ---------- Каталог (доступен всем, в том числе неавторизованным) ----------
     [HttpGet("api/products")]
     public async Task<ActionResult<List<ProductDto>>> GetAll([FromQuery] string? search, [FromQuery] int? categoryId)
     {
@@ -51,7 +50,7 @@ public class ProductsController(SoundLabsContext db, IWebHostEnvironment environ
         durationDays = s.DurationDays
     })
     .ToListAsync());
-    // ---------- Управление ассортиментом (менеджер) ----------
+
     [HttpPost("api/products")]
     [Authorize(Roles = Roles.Manager)]
     public async Task<ActionResult<ProductDto>> Create(ProductSaveDto dto)

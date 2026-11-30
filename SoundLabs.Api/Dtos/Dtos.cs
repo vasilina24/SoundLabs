@@ -33,7 +33,7 @@ public record ProductDto(int Id, string Article, string Name, string? Descriptio
 public record ProductSaveDto(
     [param: StringLength(30)] string Article,
     [param: StringLength(100)] string Name,
-    [param: StringLength(500)] string? Description,
+    [param: StringLength(2000)] string? Description,
     [param: Range(0, 100000000)] decimal Price,
     [param: Range(0, int.MaxValue)] int StockQuantity,
     [param: Range(0, int.MaxValue)] int MinQuantity,

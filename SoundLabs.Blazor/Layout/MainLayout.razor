@@ -100,6 +100,7 @@
 
 <main class="page" @key="Path">@Body</main>
 
+
 <footer class="footer">
     <div class="shell">
         <div class="footer-grid">
@@ -138,24 +139,31 @@
                     <a href="/catalog">Каталог</a>
                     <a href="/orders">Мои заказы</a>
                     <a href="/services">Сервисный центр</a>
-                    @if (Auth.IsLoggedIn) { <a href="/profile">Мой профиль</a> }
+                    @if (Auth.IsLoggedIn)
+                    {
+                        <a href="/profile">Мой профиль</a>
+                    }
                 }
             </div>
-            <div>
-                <b>SoundLabs</b>
-                <span>О магазине</span>
-                <span>Контакты</span>
-                <span>Гарантия и доставка</span>
+            <div class="footer-nav">
+                <b>Информация</b>
+                <a href="/about">О магазине</a>
+                <a href="/warranty">Гарантия</a>
             </div>
-            <div>
-                <b>На связи</b>
-                <strong>8 800 555-35-35</strong>
-                <span>Ежедневно 10:00–20:00</span>
+
+            <div class="footer-contact">
+                <b>Контакты</b>
+                <a href="https://t.me/soundlabs"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Telegram — SoundLabs
+                </a>
             </div>
         </div>
         <div class="copyright">© 2026 SoundLabs. Все права защищены.</div>
     </div>
 </footer>
+
 
 @code {
     bool menuOpen;

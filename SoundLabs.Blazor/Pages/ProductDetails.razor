@@ -1,0 +1,62 @@
+@page "/product/{Id:int}"
+@inject SoundLabsApi Api
+@inject CartState CartStore
+@inject AuthStore Auth
+@inject NavigationManager Nav
+<PageTitle>Товар — SoundLabs</PageTitle>
+
+<div class="shell page-wrap">
+    <div class="breadcrumbs"><a href="/">Главная</a> / <a href="/catalog">Каталог</a> / @(product?.Name ?? "Товар")</div>
+    @if (loading)
+    {
+        <div class="loader">Загружаем информацию о товаре…</div>
+    }
+    else if (product is null)
+    {
+        <div class="empty-state"><h2>Товар не найден</h2><a class="btn btn-cream" href="/catalog">Вернуться в каталог</a></div>
+    }
+    else
+    {
+        <section class="product-detail">
+            <div class="product-detail-photo"><img src="@Api.ProductImageUrl(product.ImageUrl)" alt="@product.Name" /></div>
+            <div class="product-detail-info">
+                <span class="product-tag">@product.Category</span>
+                <small>Артикул @product.Article</small>
+                <h1>@product.Name</h1>
+                <p>@(string.IsNullOrWhiteSpace(product.Description) ? "Подробная информация о товаре скоро появится." : product.Description)</p>
+                <div class="stock @(product.Available > 0 ? "" : "out")">@(product.Available > 0 ? $"В наличии: {product.Available}" : "Нет в наличии")</div>
+                <strong class="product-detail-price">@product.Price.ToString("N0") ₽</strong>
+                <button class="btn btn-cream" disabled="@(product.Available < 1)" @onclick="AddToCart">Добавить в корзину</button>
+                @if (added) { <p class="success">Товар добавлен в корзину.</p> }
+                <a class="back-catalog" href="/catalog">← Вернуться к каталогу</a>
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    Product? product;
+    bool loading = true;
+    bool added;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Auth.IsLoggedIn && Auth.Role != "Покупатель")
+        {
+            Nav.NavigateTo(Auth.Role == "Администратор" ? "/manage/employees" : Auth.Role == "Менеджер" ? "/manage/orders" : "/repairs");
+            return;
+        }
+        loading = true;
+        try { product = await Api.Product(Id); }
+        catch { product = null; }
+        finally { loading = false; }
+    }
+
+    void AddToCart()
+    {
+        if (product is null) return;
+        CartStore.Add(product);
+        added = true;
+    }
+}

@@ -57,7 +57,22 @@ public class AdminController(SoundLabsContext db, IConfiguration configuration) 
         var builder = new NpgsqlConnectionStringBuilder(cs);
         var file = Path.Combine(Path.GetTempPath(), $"soundlabs_backup_{DateTime.Now:yyyyMMdd_HHmmss}.sql");
         var args = $"--host=\"{builder.Host}\" --port={builder.Port} --username=\"{builder.Username}\" --dbname=\"{builder.Database}\" --no-owner --no-privileges --file=\"{file}\"";
-        var start = new ProcessStartInfo("pg_dump", args) { RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
+        var pgDumpPath = @"C:\Program Files\PostgreSQL\17\bin\pg_dump.exe";
+
+        if (!System.IO.File.Exists(pgDumpPath))
+        {
+            return StatusCode(500, new
+            {
+                message = $"Файл pg_dump.exe не найден: {pgDumpPath}"
+            });
+        }
+
+        var start = new ProcessStartInfo(pgDumpPath, args)
+        {
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
         if (!string.IsNullOrEmpty(builder.Password)) start.Environment["PGPASSWORD"] = builder.Password;
         try
         {

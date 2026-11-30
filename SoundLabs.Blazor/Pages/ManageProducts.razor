@@ -37,7 +37,16 @@
                 </div>
             </div>
             <label>Описание</label>
-            <textarea @bind="form.Description" rows="3"></textarea>
+            <textarea @bind="form.Description"
+                      @bind:event="oninput"
+                      rows="5"
+                      maxlength="2000"
+                      placeholder="Введите подробное описание товара...">
+            </textarea>
+
+            <div class="description-counter">
+                @(form.Description?.Length ?? 0) / 2000 символов
+            </div>
             <div class="product-image-upload">
                 <label>Фотография товара (JPG, PNG или WEBP, до 5 МБ)</label>
                 <InputFile OnChange="ChooseImage" accept="image/jpeg,image/png,image/webp" />
@@ -149,6 +158,13 @@
             message = "Заполните артикул и название товара.";
             return;
         }
+        if (form.Description?.Length > 2000)
+        {
+            ok = false;
+            message = "Описание товара не должно превышать 2000 символов.";
+            return;
+        }
+        
         if (form.CategoryId <= 0 || !categories.Any(c => c.id == form.CategoryId))
         {
             ok = false;
