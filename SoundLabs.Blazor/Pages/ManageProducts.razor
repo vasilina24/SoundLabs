@@ -73,7 +73,7 @@
         </div>
 
         <div class="table-wrap">
-            <table>
+            <table class="cards-table">
                 <thead>
                     <tr>
                         <th>Артикул</th>
@@ -88,12 +88,12 @@
                     @foreach (var p in products)
                     {
                         <tr @key="p.Id">
-                            <td>@p.Article</td>
-                            <td>@p.Name</td>
-                            <td>@p.Category</td>
-                            <td>@p.Price.ToString("N0") ₽</td>
-                            <td>@p.Available</td>
-                            <td>
+                            <td data-label="Артикул">@p.Article</td>
+                            <td data-label="Наименование">@p.Name</td>
+                            <td data-label="Категория">@p.Category</td>
+                            <td data-label="Цена">@p.Price.ToString("N0") ₽</td>
+                            <td data-label="Остаток">@p.Available</td>
+                            <td data-label="Действия">
                                 <button class="mini-btn" @onclick="() => Edit(p)">Изменить</button>
                                 <button class="mini-btn danger" @onclick="() => Delete(p.Id)">Удалить</button>
                             </td>

@@ -18,8 +18,8 @@
         }
         else {
             <h2>Системные журналы</h2>
-            <div class="table-wrap"><table><thead><tr><th>Дата</th><th>Пользователь</th><th>Событие</th><th>Описание</th></tr></thead><tbody>
-            @foreach (var x in logs) { <tr><td>@x.Date.ToString("dd.MM.yyyy HH:mm:ss")</td><td>@x.Login</td><td>@x.Type</td><td>@x.Description</td></tr> }
+            <div class="table-wrap"><table class="cards-table"><thead><tr><th>Дата</th><th>Пользователь</th><th>Событие</th><th>Описание</th></tr></thead><tbody>
+            @foreach (var x in logs) { <tr><td data-label="Дата">@x.Date.ToString("dd.MM.yyyy HH:mm:ss")</td><td data-label="Пользователь">@x.Login</td><td data-label="Событие">@x.Type</td><td data-label="Описание">@x.Description</td></tr> }
             </tbody></table></div>
         }
     }

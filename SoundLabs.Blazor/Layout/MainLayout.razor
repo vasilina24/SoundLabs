@@ -72,6 +72,14 @@
                     </button>
                 </form>
             }
+
+            @if (Auth.IsLoggedIn)
+            {
+                <div class="menu-account">
+                    <a class="btn btn-ghost" href="/profile" @onclick="CloseMenu">Профиль</a>
+                    <button class="btn btn-wine" @onclick="Logout">Выйти</button>
+                </div>
+            }
         </div>
 
         <div class="header-actions">
@@ -85,8 +93,8 @@
             }
             @if (Auth.IsLoggedIn)
             {
-                <a class="login-link" href="/profile">Профиль</a>
-                <button class="login-link" @onclick="Logout">Выйти</button>
+                <a class="login-link hide-mobile" href="/profile">Профиль</a>
+                <button class="login-link hide-mobile" @onclick="Logout">Выйти</button>
             }
             else
             {
@@ -97,6 +105,11 @@
         <button class="burger @(menuOpen ? "open" : "")" @onclick="ToggleMenu" aria-label="Меню"><i></i><i></i><i></i></button>
     </div>
 </header>
+
+@if (menuOpen)
+{
+    <div class="menu-backdrop" @onclick="CloseMenu"></div>
+}
 
 <main class="page" @key="Path">@Body</main>
 
@@ -194,6 +207,7 @@
 
     async Task Logout()
     {
+        menuOpen = false;
         await Auth.LogoutAsync();
         Nav.NavigateTo("/");
     }

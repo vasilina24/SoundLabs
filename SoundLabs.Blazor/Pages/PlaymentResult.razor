@@ -1,0 +1,91 @@
+﻿@page "/payment/result"
+@inject SoundLabsApi Api
+@inject AuthStore Auth
+@inject NavigationManager Nav
+
+<PageTitle>Результат оплаты — SoundLabs</PageTitle>
+
+<div class="shell page-wrap">
+    <div class="breadcrumbs">
+        <a href="/">Главная</a> / Результат оплаты
+    </div>
+
+    <h1>Результат оплаты</h1>
+
+    @if (loading)
+    {
+    <p>Проверяем платёж, пожалуйста, подождите...</p>
+    }
+    else if (!string.IsNullOrEmpty(error))
+    {
+    <p class="error">@error</p>
+    <a class="btn btn-cream" href="/orders">Мои заказы</a>
+    }
+    else if (payment is not null)
+    {
+    @if (payment.PaymentStatus == "Оплачено")
+    {
+    <div class="success">
+        <h2>Оплата прошла успешно!</h2>
+        <p>Заказ №@payment.OrderId оплачен.</p>
+    </div>
+    }
+    else if (payment.PaymentStatus == "Отменено")
+    {
+    <div class="error">
+        <h2>Платёж отменён</h2>
+        <p>Заказ №@payment.OrderId пока не оплачен.</p>
+    </div>
+    }
+    else
+    {
+    <p>Платёж пока обрабатывается. Обновите страницу немного позже.</p>
+    }
+
+    <a class="btn btn-cream" href="/orders">Перейти к моим заказам</a>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "orderId")]
+    public int? OrderId { get; set; }
+
+    private bool loading = true;
+    private string? error;
+    private PaymentStatusResponse? payment;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await Auth.InitializeAsync();
+
+            if (!Auth.IsLoggedIn)
+            {
+                error = "Войдите в аккаунт покупателя, чтобы проверить оплату.";
+                return;
+            }
+
+            if (OrderId is null || OrderId <= 0)
+            {
+                error = "Не удалось определить номер заказа.";
+                return;
+            }
+
+            payment = await Api.CheckPayment(OrderId.Value);
+        }
+        catch (Exception e)
+        {
+            error = e.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+}
+
+
+
+
+

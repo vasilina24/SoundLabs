@@ -8,11 +8,15 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-var apiUrl = builder.Configuration["ApiBaseUrl"] ?? "https://localhost:7001/";
+var apiUrl = builder.Configuration["ApiBaseUrl"];
+
+var apiBaseAddress = string.IsNullOrWhiteSpace(apiUrl)
+    ? builder.HostEnvironment.BaseAddress
+    : new Uri(new Uri(builder.HostEnvironment.BaseAddress), apiUrl).ToString();
 
 builder.Services.AddScoped(_ => new HttpClient
 {
-    BaseAddress = new Uri(apiUrl)
+    BaseAddress = new Uri(apiBaseAddress)
 });
 
 builder.Services.AddScoped<AuthStore>();

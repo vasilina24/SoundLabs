@@ -44,15 +44,15 @@
         else
         {
             <div class="table-wrap">
-                <table>
+                <table class="cards-table">
                     <thead><tr><th>ФИО</th><th>Логин</th><th>Контакты</th><th>Роль</th><th>Дата приёма</th><th>Состояние</th><th>Действия</th></tr></thead>
                     <tbody>
                         @foreach (var e in employees)
                         {
                             <tr @key="e.Id">
-                                <td>@e.FullName</td><td>@e.Login</td><td>@e.Phone<br />@e.Email</td><td>@e.Role</td>
-                                <td>@e.HireDate.ToString("dd.MM.yyyy")</td><td><span class="status">@(e.IsActive ? "Активен" : "Отключён")</span></td>
-                                <td>
+                                <td data-label="ФИО">@e.FullName</td><td data-label="Логин">@e.Login</td><td data-label="Контакты">@e.Phone<br />@e.Email</td><td data-label="Роль">@e.Role</td>
+                                <td data-label="Дата приёма">@e.HireDate.ToString("dd.MM.yyyy")</td><td data-label="Состояние"><span class="status">@(e.IsActive ? "Активен" : "Отключён")</span></td>
+                                <td data-label="Действия">
                                     <button class="mini-btn" @onclick="() => Edit(e)" disabled="@(!e.IsActive)">Изменить</button>
                                     @if (e.IsActive)
                                     {

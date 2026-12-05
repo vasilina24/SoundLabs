@@ -55,7 +55,7 @@
             <div class="form-actions"><button class="btn btn-ghost" @onclick="RefreshOrders">Обновить статусы</button><small>Статусы также обновляются автоматически.</small></div>
         }
         <div class="table-wrap">
-            <table>
+            <table class="cards-table">
                 <thead>
                     <tr>
                         <th>Заказ</th>
@@ -74,12 +74,12 @@
                     @foreach (var o in orders)
                     {
                         <tr>
-                            <td>#@o.Id</td>
-                            <td>@o.OrderDate.ToString("dd.MM.yyyy")</td>
-                            <td>@string.Join(", ", o.Items.Select(i => $"{i.ProductName} × {i.Quantity}"))</td>
-                            <td>@o.ReceiveMethod</td>
-                            <td><b>@o.TotalAmount.ToString("N0") ₽</b></td>
-                            <td>
+                            <td data-label="Заказ">#@o.Id</td>
+                            <td data-label="Дата">@o.OrderDate.ToString("dd.MM.yyyy")</td>
+                            <td data-label="Состав">@string.Join(", ", o.Items.Select(i => $"{i.ProductName} × {i.Quantity}"))</td>
+                            <td data-label="Получение">@o.ReceiveMethod</td>
+                            <td data-label="Сумма"><b>@o.TotalAmount.ToString("N0") ₽</b></td>
+                            <td data-label="Статус">
                                 <span class="status">@o.Status</span>
                                 @if (!string.IsNullOrEmpty(o.RejectReason))
                                 {
@@ -88,7 +88,7 @@
                             </td>
                             @if (Auth.Role == "Менеджер")
                             {
-                                <td>
+                                <td data-label="Действие">
                                     @if (AllowedNextStatuses(o).Length > 0)
                                     {
                                         <select @bind="nextStatus[o.Id]">

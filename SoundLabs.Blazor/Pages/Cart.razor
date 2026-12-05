@@ -94,6 +94,7 @@
 
 @code {
     string method = "Самовывоз";
+    int? pendingOrderId;
     string street = "";
     string house = "";
     string apartment = "";
@@ -141,22 +142,69 @@
 
     async Task CreateOrder()
     {
-        if (method == "Доставка" && (string.IsNullOrWhiteSpace(street) || string.IsNullOrWhiteSpace(house) || string.IsNullOrWhiteSpace(apartment)))
+        if (method == "Доставка" &&
+            (string.IsNullOrWhiteSpace(street) ||
+             string.IsNullOrWhiteSpace(house) ||
+             string.IsNullOrWhiteSpace(apartment)))
         {
             error = "Заполните улицу, дом и квартиру.";
             return;
         }
+
         busy = true;
         error = null;
+        success = null;
+
         try
         {
-            string? address = method == "Доставка" ? $"ул. {street.Trim()}, д. {house.Trim()}, кв. {apartment.Trim()}" : null;
-            await Api.CreateOrder(new(method, address, CartStore.Items.Values.Select(x => new OrderItemIn(x.Product.Id, x.Quantity)).ToList()));
+            // Создаём заказ только один раз.
+            // Если платёж не удалось создать, повторно используем этот заказ.
+            if (pendingOrderId is null)
+            {
+                string? address = method == "Доставка"
+                    ? $"ул. {street.Trim()}, д. {house.Trim()}, кв. {apartment.Trim()}"
+                    : null;
+
+                var order = await Api.CreateOrder(
+                    new(
+                        method,
+                        address,
+                        CartStore.Items.Values
+                            .Select(x => new OrderItemIn(
+                                x.Product.Id,
+                                x.Quantity))
+                            .ToList()
+                    ));
+
+                pendingOrderId = order.Id;
+            }
+
+            // Создаём платёж для существующего заказа.
+            var payment = await Api.CreatePayment(pendingOrderId.Value);
+
+            if (string.IsNullOrWhiteSpace(payment.ConfirmationUrl))
+            {
+                success = "Заказ уже оплачен.";
+                CartStore.Clear();
+                pendingOrderId = null;
+                return;
+            }
+
+            // Корзину очищаем только после получения ссылки на оплату.
             CartStore.Clear();
-            success = "Заказ успешно оформлен! Его статус можно посмотреть в разделе «Мои заказы».";
+
+            Nav.NavigateTo(payment.ConfirmationUrl, forceLoad: true);
         }
-        catch (Exception e) { error = e.Message; }
-        finally { busy = false; }
+        catch (Exception e)
+        {
+            error = pendingOrderId.HasValue
+                ? $"Заказ №{pendingOrderId.Value} создан, но перейти к оплате не удалось. Попробуйте ещё раз. Подробности: {e.Message}"
+                : e.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
     }
 
     public void Dispose() => CartStore.Changed -= Refresh;

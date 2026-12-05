@@ -38,3 +38,15 @@ public record SparePartSave(string Article, string Name, decimal Price, int Stoc
 public record SupplierSave(string Name, string ContactPerson, string Phone, string Email, string? Address);
 public record PurchaseLineSave(int PartId, int Quantity, decimal UnitPrice);
 public record PurchaseSave(int SupplierId, List<PurchaseLineSave> Items);
+
+public record CreatePaymentResponse(
+    int OrderId,
+    string ConfirmationUrl,
+    string PaymentStatus
+);
+
+public record PaymentStatusResponse(
+    int OrderId,
+    string PaymentStatus,
+    string ProviderStatus
+);

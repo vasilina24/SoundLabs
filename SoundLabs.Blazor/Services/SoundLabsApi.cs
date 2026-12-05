@@ -40,6 +40,13 @@ public sealed class SoundLabsApi(HttpClient http, AuthStore auth)
     public Task<List<ShopOrder>> Orders() => Send<List<ShopOrder>>(Request(HttpMethod.Get, "api/orders"));
     public Task<List<OrderNotification>> OrderNotifications() => Send<List<OrderNotification>>(Request(HttpMethod.Get, "api/orders/notifications"));
     public Task<ShopOrder> CreateOrder(CreateOrderRequest data) => Send<ShopOrder>(Json(HttpMethod.Post, "api/orders", data));
+    public Task<CreatePaymentResponse> CreatePayment(int orderId) =>
+    Send<CreatePaymentResponse>(
+        Request(HttpMethod.Post, $"api/payments/orders/{orderId}/create"));
+
+    public Task<PaymentStatusResponse> CheckPayment(int orderId) =>
+        Send<PaymentStatusResponse>(
+            Request(HttpMethod.Get, $"api/payments/orders/{orderId}/status"));
     public async Task ChangeOrder(int id, ChangeOrderStatus data) { using var r = await http.SendAsync(Json(HttpMethod.Patch, $"api/orders/{id}/status", data)); if (!r.IsSuccessStatusCode) throw new Exception(await Error(r)); }
     public Task<List<Repair>> Repairs() => Send<List<Repair>>(Request(HttpMethod.Get, "api/repairs"));
     public Task<List<RepairMaster>> RepairMasters() => Send<List<RepairMaster>>(Request(HttpMethod.Get, "api/repairs/masters"));
